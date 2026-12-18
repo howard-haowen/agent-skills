@@ -55,10 +55,23 @@ Avoid project-scoped assumptions such as `./skills-lock.json` unless such a file
 The `quarkdown` skill is installed as a symlink to the skill bundled with the Homebrew `quarkdown` package. If it needs to be recreated, use the global skills directory path:
 
 ```bash
-ln -s "$(quarkdown doctor get agent-skill)" ~/.agents/skills/quarkdown
+ln -sfn "$(quarkdown doctor get agent-skill)" ~/.agents/skills/quarkdown
 ```
 
-## 6. Git workflow
+The symlink target contains the Homebrew version number, so it dangles after `brew upgrade quarkdown`; rerun the command above to repair it. Because it is an absolute machine-specific path, do not commit the `quarkdown` symlink to the public remote.
+
+## 6. README maintenance
+
+- Whenever a user asks an AI agent to update `README.md`, always rerun:
+
+```bash
+uvx skillsaw tree
+```
+
+- Update the `README.md` Skills tree output block with the fresh command output.
+- If the command errors, do not silently paste stale output; report the error and suggest concrete fixes, such as checking the command spelling, installing/repairing `uv` or the `skillsaw` package, and rerunning from `~/.agents/skills`.
+
+## 7. Git workflow
 
 - Commit changes to custom skills normally.
 - After running `npx skills update -g`, review `git diff` inside `~/.agents/skills`.
@@ -67,7 +80,7 @@ ln -s "$(quarkdown doctor get agent-skill)" ~/.agents/skills/quarkdown
 - Never use git to track Node.js artifacts such as `node_modules/`; this applies to the repository root and every skill folder.
 - Do not commit secrets, local caches, or large generated artifacts.
 
-## 7. Validation checklist
+## 8. Validation checklist
 
 Before finishing any change:
 
